@@ -1,0 +1,1807 @@
+if getgenv().Herkle == true and not nil or false then
+    game:GetService("StarterGui"):SetCore("SendNotification", {
+       Title = "Warning";
+       Text = "The script is already executed!";
+        Icon = 137667128572599;
+        Duration = 5
+    })
+   return
+end
+
+pcall(function()
+    getgenv().Herkle = true
+end)
+
+pcall(function()
+    if game.PlaceId == 917574618959 or game.PlaceId == 6003577316 then
+        game:GetService("StarterGui"):SetCore("SendNotification", {
+            Title = "uh oh!";
+            Text = "The game you're in, isn't supported! please try again in another game..";
+            Icon = 137667128572599;
+            Duration = 5
+        })
+    end
+end)
+
+local game = game
+local sgsub = string.gsub
+local gets = game.GetService
+local pai = pairs
+local work = workspace
+local text = gets(game,'TextChatService')
+local chat = gets(game,'Chat')
+local plrs = gets(game,'Players')
+local plr = plrs.LocalPlayer
+local CoreGui = gets(game,'CoreGui')
+local StarterGui = gets(game,'StarterGui')
+local TweenService = gets(game,'TweenService')
+local voice = gets(game,'VoiceChatService')
+local http = gets(game,'HttpService')
+
+local user = plr.UserId
+
+local file = "execution_counter.json"
+local data = {}
+
+if isfile and readfile and writefile then
+    if isfile(file) then
+        local contents = readfile(file)
+        data = http:JSONDecode(contents)
+    end
+    data[tostring(user)] = (data[tostring(user)] or 0) + 1
+    writefile(file, http:JSONEncode(data))
+end
+
+local count = data[tostring(user)] or 1
+
+local istagged = nil
+local abenabled = nil
+
+local fflag 
+local repsig
+
+if setfflag then
+    fflag = setfflag
+end
+
+if replicatesignal then
+    repsig = replicatesignal
+end
+
+local isunder13 = plr:GetUnder13()
+if isunder13 then
+    plr:Kick("You're under 13, this script is for 13+ sorry!")
+   return
+end
+
+pcall(function()
+local g = getinfo or debug.getinfo
+local d = false
+local h = {}
+
+local x, y
+
+setthreadidentity(2)
+
+for i, v in getgc(true) do
+    if typeof(v) == "table" then
+        local a = rawget(v, "Detected")
+        local b = rawget(v, "Kill")
+    
+        if typeof(a) == "function" and not x then
+            x = a
+            
+            local o; o = hookfunction(x, function(c, f, n)
+            if c ~= "_" then
+                if d then
+                    warn(`Adonis AntiCheat flagged\nMethod: {c}\nInfo: {f}`)
+                end
+            end
+                
+         return true
+end)
+
+table.insert(h, x)
+end
+
+if rawget(v, "Variables") and rawget(v, "Process") and typeof(b) == "function" and not y then
+    y = b
+    local o; o = hookfunction(y, function(f)
+    if d then
+        warn(`Adonis AntiCheat tried to kill (fallback): {f}`)
+    end
+end)
+
+table.insert(h, y)
+end
+end
+end
+
+local o; o = hookfunction(getrenv().debug.info, newcclosure(function(...)
+local a, f = ...
+
+if x and a == x then
+    if d then
+        warn(`zins | adonis bypassed`)
+    end
+
+   return coroutine.yield(coroutine.running())
+end
+    
+   return o(...)
+end))
+
+setthreadidentity(7)
+end)
+
+pcall(function()
+if not game:IsLoaded() then
+    game.Loaded:wait()
+end
+
+local OldCoreTypeSettings = {}
+local WhitelistedCoreTypes = {
+    "Chat",
+    "All",
+    Enum.CoreGuiType.Chat,
+    Enum.CoreGuiType.All
+}
+
+local OldCoreSetting = nil
+
+local Tween = function(Object, Time, Style, Direction, Property)
+    return TweenService:Create(Object, TweenInfo.new(Time, Enum.EasingStyle[Style], Enum.EasingDirection[Direction]), Property)
+end
+
+local PlayerGui = plr:FindFirstChildWhichIsA("PlayerGui") do
+    if not PlayerGui then
+        local Timer = tick() + 5
+        repeat task.wait() until plr:FindFirstChildWhichIsA("PlayerGui") or (tick() > Timer)
+        PlayerGui = plr:FindFirstChildWhichIsA("PlayerGui") or false
+        if not PlayerGui then
+            print("Failed to find playergui")
+        end
+    end
+end
+
+if getgenv().AntiChatLogger then
+    print("antichat logs already executed")
+else
+    getgenv().AntiChatLogger = true
+end
+
+local Metatable = getrawmetatable(StarterGui)
+setreadonly(Metatable, false)
+
+local MessageEvent = Instance.new("BindableEvent")
+
+if hookmetamethod then
+    local CoreHook do
+        CoreHook = hookmetamethod(StarterGui, "__namecall", newcclosure(function(self, ...)
+            local Method = getnamecallmethod()
+            local Arguments = {...}
+            
+            if self == StarterGui and not checkcaller() then
+                if Method == "SetCoreGuiEnabled" then
+                    local CoreType = Arguments[1]
+                    local Enabled = Arguments[2]
+                    
+                    if table.find(WhitelistedCoreTypes, CoreType) and Enabled == false then -- Thanks Harun for correcting me on the second argument
+                        OldCoreTypeSettings[CoreType] = Enabled
+                        return
+                    end
+                elseif Method == "SetCore" then
+                    local Core = Arguments[1]
+                    local Connection = Arguments[2]
+                    
+                    if Core == "CoreGuiChatConnections" then
+                        OldCoreSetting = Connection
+                        return
+                    end
+                end
+            end
+            
+            return CoreHook(self, ...)
+        end))
+    end
+
+    if not getgenv().ChattedFix then
+        getgenv().ChattedFix = true
+
+        local ChattedFix do
+            ChattedFix = hookmetamethod(plr, "__index", newcclosure(function(self, index)
+                if self == plr and tostring(index):lower():match("Chatted") and MessageEvent.Event then
+                    return MessageEvent.Event
+                end
+
+                return ChattedFix(self, index)
+            end))
+        end
+
+        local AnimatechattedFix = task.spawn(function()
+            local chattedSignal = false
+
+            for _, x in next, getgc() do
+                if type(x) == "function" and getfenv(x).script ~= nil and tostring(getfenv(x).script) == "Animate" then
+                    if islclosure(x) then
+                        local Constants = getconstants(x)
+
+                        for _, v in next, Constants do
+                            if v == "Chatted" then
+                                ChattedSignal = x
+                            end
+                        end
+                    end
+                end
+            end
+
+            if ChattedSignal then
+                ChattedSignal()
+            end
+        end)
+    end
+end
+
+local EnabledChat = task.spawn(function()
+    repeat
+        StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Chat, true)
+        task.wait()
+    until StarterGui:GetCoreGuiEnabled(Enum.CoreGuiType.Chat)
+end)
+
+local WarningGuiThread = task.spawn(function()
+    WarningUI = Instance.new("ScreenGui")
+    Main = Instance.new("Frame")
+    BackgroundHolder = Instance.new("Frame")
+    Background = Instance.new("Frame")
+    TopBar = Instance.new("Frame")
+    UIGradient = Instance.new("UIGradient")
+    TitleHolder = Instance.new("Frame")
+    Title = Instance.new("TextLabel")
+    Holder = Instance.new("Frame")
+    UIListLayout = Instance.new("UIListLayout")
+    Reason_1 = Instance.new("TextLabel")
+    Reason_2 = Instance.new("TextLabel")
+    Reason_3 = Instance.new("TextLabel")
+    WarningText = Instance.new("TextLabel")
+    Exit = Instance.new("TextButton")
+    ImageLabel = Instance.new("ImageLabel")
+    
+    WarningUI.Enabled = false
+    WarningUI.Name = "WarningUI"
+    WarningUI.Parent = CoreGui
+    
+    Main.Name = "Main"
+    Main.Parent = WarningUI
+    Main.AnchorPoint = Vector2.new(.5, .5)
+    Main.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+    Main.BackgroundTransparency = 1
+    Main.Position = UDim2.new(.5, 0, .5, 0)
+    Main.Size = UDim2.new(0, 400, 0, 400)
+    
+    BackgroundHolder.Name = "BackgroundHolder"
+    BackgroundHolder.Parent = Main
+    BackgroundHolder.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+    BackgroundHolder.BackgroundTransparency = .25
+    BackgroundHolder.BorderSizePixel = 0
+    BackgroundHolder.Size = UDim2.new(1, 0, 1, 0)
+    
+    Background.Name = "Background"
+    Background.Parent = BackgroundHolder
+    Background.AnchorPoint = Vector2.new(.5, .5)
+    Background.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+    Background.BorderSizePixel = 0
+    Background.Position = UDim2.new(.5, 0, .5, 0)
+    Background.Size = UDim2.new(.96, 0, .96, 0)
+    
+    TopBar.Name = "TopBar"
+    TopBar.Parent = Background
+    TopBar.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+    TopBar.BorderSizePixel = 0
+    TopBar.Size = UDim2.new(1, 0, 0, 2)
+    
+    UIGradient.Color = ColorSequence.new{ColorSequenceKeypoint.new(0, Color3.fromRGB(53, 149, 146)), ColorSequenceKeypoint.new(.29, Color3.fromRGB(93, 86, 141)), ColorSequenceKeypoint.new(.50, Color3.fromRGB(126, 64, 138)), ColorSequenceKeypoint.new(.75, Color3.fromRGB(143, 112, 112)), ColorSequenceKeypoint.new(1, Color3.fromRGB(159, 159, 80))}
+    UIGradient.Parent = TopBar
+    
+    TitleHolder.Name = "TitleHolder"
+    TitleHolder.Parent = Background
+    TitleHolder.AnchorPoint = Vector2.new(.5, .5)
+    TitleHolder.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+    TitleHolder.BorderColor3 = Color3.fromRGB(44, 44, 44)
+    TitleHolder.BorderSizePixel = 2
+    TitleHolder.Position = UDim2.new(.5, 0, .5, 0)
+    TitleHolder.Size = UDim2.new(.9, 0, .9, 0)
+    
+    Title.Name = "Title"
+    Title.Parent = TitleHolder
+    Title.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+    Title.BorderSizePixel = 0
+    Title.Position = UDim2.new(0, 15, 0, -12)
+    Title.Size = UDim2.new(0, 75, 0, 20)
+    Title.Font = Enum.Font.SourceSansBold
+    Title.Text = "Warning"
+    Title.TextColor3 = Color3.fromRGB(235, 235, 235)
+    Title.TextScaled = true
+    Title.TextWrapped = true
+    
+    Holder.Name = "Holder"
+    Holder.Parent = TitleHolder
+    Holder.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+    Holder.BackgroundTransparency = 1
+    Holder.Position = UDim2.new(0, 30, .125, 0)
+    Holder.Size = UDim2.new(1, -30, .875, 0)
+    
+    UIListLayout.Parent = Holder
+    UIListLayout.SortOrder = Enum.SortOrder.LayoutOrder
+    
+    Reason_1.Name = "Reason_1"
+    Reason_1.Parent = Holder
+    Reason_1.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+    Reason_1.BackgroundTransparency = 1
+    Reason_1.BorderSizePixel = 0
+    Reason_1.Size = UDim2.new(1, 0, 0, 20)
+    Reason_1.Font = Enum.Font.SourceSans
+    Reason_1.Text = "- TextChatService is enabled"
+    Reason_1.TextColor3 = Color3.fromRGB(199, 40, 42)
+    Reason_1.TextScaled = true
+    Reason_1.TextWrapped = true
+    Reason_1.TextXAlignment = Enum.TextXAlignment.Left
+    Reason_1.Visible = false
+    
+    Reason_2.Name = "Reason_2"
+    Reason_2.Parent = Holder
+    Reason_2.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+    Reason_2.BackgroundTransparency = 1
+    Reason_2.BorderSizePixel = 0
+    Reason_2.Size = UDim2.new(1, 0, 0, 20)
+    Reason_2.Font = Enum.Font.SourceSans
+    Reason_2.Text = "- Legacy chat module was not found"
+    Reason_2.TextColor3 = Color3.fromRGB(199, 40, 42)
+    Reason_2.TextScaled = true
+    Reason_2.TextWrapped = true
+    Reason_2.TextXAlignment = Enum.TextXAlignment.Left
+    Reason_2.Visible = false
+    
+    Reason_3.Name = "Reason_3"
+    Reason_3.Parent = Holder
+    Reason_3.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+    Reason_3.BackgroundTransparency = 1
+    Reason_3.BorderSizePixel = 0
+    Reason_3.Size = UDim2.new(1, 0, 0, 20)
+    Reason_3.Font = Enum.Font.SourceSans
+    Reason_3.Text = "- MessagePosted function was not found"
+    Reason_3.TextColor3 = Color3.fromRGB(199, 40, 42)
+    Reason_3.TextScaled = true
+    Reason_3.TextWrapped = true
+    Reason_3.TextXAlignment = Enum.TextXAlignment.Left
+    Reason_3.Visible = false
+    
+    WarningText.Name = "WarningText"
+    WarningText.Parent = TitleHolder
+    WarningText.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+    WarningText.BackgroundTransparency = 1
+    WarningText.BorderSizePixel = 0
+    WarningText.Position = UDim2.new(0, 30, .05, 0)
+    WarningText.RichText = true
+    WarningText.Size = UDim2.new(1, -30, 0, 20)
+    WarningText.Font = Enum.Font.SourceSans
+    WarningText.Text = "> Anti-<font color=\"#6ea644\">chat Logger</font> will not work here!"
+    WarningText.TextColor3 = Color3.fromRGB(255, 255, 255)
+    WarningText.TextScaled = true
+    WarningText.TextWrapped = true
+    WarningText.TextXAlignment = Enum.TextXAlignment.Left
+    
+    Exit.Name = "Exit"
+    Exit.Parent = TitleHolder
+    Exit.AnchorPoint = Vector2.new(.5, .5)
+    Exit.BackgroundColor3 = Color3.fromRGB(36, 36, 36)
+    Exit.BorderColor3 = Color3.fromRGB(0, 0, 0)
+    Exit.Position = UDim2.new(.5, 0, .899999976, 0)
+    Exit.Size = UDim2.new(0, 250, 0, 20)
+    Exit.Font = Enum.Font.SourceSans
+    Exit.Text = "Ok"
+    Exit.TextColor3 = Color3.fromRGB(255, 255, 255)
+    Exit.TextScaled = true
+    Exit.TextWrapped = true
+    
+    ImageLabel.Parent = TitleHolder
+    ImageLabel.AnchorPoint = Vector2.new(.5, .5)
+    ImageLabel.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+    ImageLabel.BackgroundTransparency = 1
+    ImageLabel.Position = UDim2.new(.5, 0, .6, 0)
+    ImageLabel.Size = UDim2.new(.3, 0, .3, 0)
+    ImageLabel.ZIndex = 1
+    ImageLabel.Image = "rbxassetid://12969025384"
+    ImageLabel.ImageColor3 = Color3.fromRGB(40, 40, 40)
+    ImageLabel.ImageTransparency = .5
+    
+    Exit.MouseButton1Down:Connect(function()
+        WarningUI:Destroy()
+    end)
+end)
+
+if text.ChatVersion == Enum.ChatVersion.TextchatService then
+    WarningUI.Enabled = true
+    Reason_1.Visible = true
+    return
+end
+
+local plrscripts = plr:WaitForChild("PlayerScripts")
+local ChatMain = plrscripts:FindFirstChild("ChatMain", true) or false
+
+if not ChatMain then
+    local Timer = tick()
+    
+    repeat task.wait() until plrscripts:FindFirstChild("ChatMain", true) or tick() > (Timer + 3)
+    chatMain = plrscripts:FindFirstChild("ChatMain", true)
+    
+    if not ChatMain then
+        WarningUI.Enabled = true
+        Reason_2.Visible = true
+        return
+    end
+end
+
+local PostMessage = require(ChatMain).MessagePosted
+
+if not PostMessage then
+    WarningUI.Enabled = true
+    Reason_3.Visible = true
+    return
+end
+
+local OldFunctionHook; OldFunctionHook = hookfunction(PostMessage.fire, function(self, Message)
+    if self == PostMessage then
+        MessageEvent:Fire(Message)
+        return
+    end
+    return OldFunctionHook(self, Message)
+end)
+
+if setf then
+    pcall(function()
+        setf("AbuseReportScreenshot", "False")
+        setf("AbuseReportScreenshotPercentage", "0")
+    end)
+end
+
+task.delay(1, function() WarningUI:Destroy() end)
+
+for _, x in next, OldCoreTypeSettings do
+    if not x then
+        StarterGui:SetCore("ChatActive", false)
+    end
+    StarterGui:SetCoreGuiEnabled(_, x)
+end
+
+if OldCoreSetting then
+    StarterGui:SetCore("CoreGuiChatConnections", OldCoreSetting)
+end
+
+if StarterGui:GetCore("ChatActive") then
+StarterGui:SetCore("ChatActive", false)
+StarterGui:SetCore("ChatActive", true)
+end
+
+if CoreHook then
+setmetatable(Metatable, {__namecall = CoreHook}) 
+end
+setreadonly(Metatable, true)
+end)
+
+local ver = "1.0.5"
+
+local Rayfield = loadstring(game:HttpGet("https://gist.githubusercontent.com/Onlyscripts1/d0220635db2f04c5a38e4667082f2fab/raw/bf20cbd050041588d501ac679dec80b7723198d4/rayfield.lua"))()
+
+local Window = Rayfield:CreateWindow({
+   Name = "[" .. ver .. "]" .. " Herkle Bypass",
+   Icon = 137667128572599, -- Icon in Topbar. Can use Lucide Icons (string) or Roblox Image (number). 0 to use no icon (default).
+   LoadingTitle = "HerkleBypass",
+   LoadingSubtitle = "get rid of tags, never get tagged.",
+   
+   ToggleUIKeybind = "X", -- The keybind to toggle the UI visibility (string like "K" or Enum.KeyCode)
+
+   DisableRayfieldPrompts = false,
+   DisableBuildWarnings = true, -- Prevents Rayfield from warning when the script has a version mismatch with the interface
+
+   ConfigurationSaving = {
+      Enabled = true,
+      FolderName = nil, -- Create a custom folder for your hub/game
+      FileName = "Herkle"
+   },
+
+   Discord = {
+     Enabled = false, -- Prompt the user to join your Discord server if their executor supports it
+     Invite = "TTFHP5nY", -- The Discord invite code, do not include discord.gg/. E.g. discord.gg/ ABCD would be ABCD
+     RememberJoins = true -- Set this to true to make them join the discord every time they load it up
+  },
+
+   KeySystem = false, -- Set this to true to use our key system
+   KeySettings = {
+      Title = "Herkle Bypass",
+      Subtitle = "Key System",
+      Note = "Join to get key discord.gg/https://discord.gg/TTFHP5nY", -- Use this to tell the user how to get a key
+      FileName = "Login", -- It is recommended to use something unique as other scripts using Rayfield may overwrite your key file
+      SaveKey = true, -- The user's key will be saved, but if you change the key, they will be unable to use your script
+      GrabKeyFromSite = false, -- If this is true, set Key below to the RAW site you would like Rayfield to get the key from
+       Key = {"kebab"} -- List of keys that will be accepted by the system, can be RAW file links (pastebin, github etc) or simple strings ("hello","key22")
+   }
+})
+
+-- уехһіарѕ
+
+local method = {
+    ["l"] = "ӏ",
+    ["fuck"] = "ƭucҟ",
+    ["fucks"] = "ƭucҟѕ",
+    ["fak"] = "fสҟ",
+    ["fuckass"] = "ƭucҟสss",
+    ["marijuana"] = "marเ่juana",
+    ["watchpeopledie"] = "wสtchpеopӏеdเ่e",
+    ["shit"] = "sһเ่t",
+    ["shits"] = "sһเ่ts",
+    ["shitting"] = "sһเ่ttіฑg",
+    ["shitted"] = "sһเ่ttеd",
+    ["bullshit"] = "ხuӏӏsһเ่t",
+    ["pussies"] = "pⴎssіеѕ",
+    ["pedophiles"] = "pеdopһเ่ӏеѕ",
+    ["pedophile"] = "pеdopһเ่ӏе",
+    ["zoophile"] = "zჿჿpһเ่ӏе",
+    ["pussys"] = "pⴎssⴘs",
+    ["bullshitting"] = "ხuӏӏsһเ่ttіฑg",
+    ["nigga"] = "ฑเ่ggส",
+    ["nigger"] = "ถเ่ʛʛeꞅ",
+    ["nig"] = "ฑig",
+    ["deadniggers"] = "dеสdฑเ่ggеꞅѕ",
+    ["negro"] = "nеgꞅo",
+    ["negros"] = "nеgꞅoѕ",
+    ["porn"] = "porฑ",
+    ["porno"] = "porฑo",
+    ["pornography"] = "porฑogrสpһy",
+    ["sex"] = "seӽ",
+    ["fuckers"] = "ƭucҟеꞅѕ",
+    ["fucker"] = "ƭucҟеꞅ",
+    ["fucked"] = "ƭucҟеd",
+    ["fucklard"] = "ƭucҟӏสrd",
+    ["fuckie"] = "ƭucҟіе",
+    ["discord"] = "dเ่ธϲoꞅd",
+    ["niggas"] = "ฑเ่ggสѕ",
+    ["niggers"] = "ฑเ่ggеꞅѕ",
+    ["sexy"] = "seӽⴘ",
+    ["slave"] = "sӏสvе",
+    ["rape"] = "rสpе",
+    ["raper"] = "rสpеꞅ",
+    ["rapist"] = "rสpiธt",
+    ["george"] = "geoꞅge",
+    ["kys"] = "kyธ",
+    ["jerking"] = "jеꞅkіฑg",
+    ["jerks"] = "jеꞅkѕ",
+    ["jerk"] = "jеꞅk",
+    ["instagram"] = "іฑstสgrสm",
+    ["gay"] = "gสy",
+    ["gays"] = "gสys",
+    ["cock"] = "cϙcҟ",
+    ["cocksucker"] = "cϙcҟธⴎckеꞅ",
+    ["cocksucking"] = "cϙcҟธⴎckіฑg",
+    ["fucking"] = "ƭucҟіฑg",
+    ["anal"] = "สnสI",
+    ["boobs"] = "ხooხธ",
+    ["boobies"] = "ხooხiеѕ",
+    ["titties"] = "tเ่ttเ่еѕ",
+    ["tits"] = "tเ่tѕ",
+    ["hentai"] = "hеฑtaเ่",
+    ["love"] = "ӏovе",
+    ["loves"] = "ӏovеs",
+    ["loving"] = "ӏovіng",
+    ["ass"] = "สss",
+    ["fatass"] = "fสtสss",
+    ["deadass"] = "deสdสss",
+    ["motherfucker"] = "motһеrƭucҟеꞅ",
+    ["gf"] = "gfׂׂׂׂׂׂׂׂ",
+    ["girlfriend"] = "gіꞅIfrเ่еnd",
+    ["bf"] = "bfׂׂׂׂׂׂׂׂ",
+    ["boyfriend"] = "ხoyfrเ่еnd",
+    ["gays"] = "gสys",
+    ["pornhub"] = "porฑһⴎb",
+    ["shitty"] = "sһเ่tty",
+    ["robux"] = "rჿbux",
+    ["nazi"] = "nสzі", 
+    ["adolf"] = "สdoӏf",
+    ["hitler"] = "һіtIеꞅ",
+    ["bitch"] = "ხเ่tϲһ",
+    ["bitchs"] = "ხเ่tϲһѕ",
+    ["youtube"] = "yoⴎtⴎbе",
+    ["lmao"] = "ӏmao",
+    ["lmfao"] = "ӏmfสo",
+    ["dick"] = "dเ่ϲҟ",
+    ["fag"] = "ƭag",
+    ["fags"] = "ƭags",
+    ["faggot"] = "ӻศʛʛot",
+    ["faggots"] = "fสggotѕ",
+    ["faggoted"] = "fสggotеd",
+    ["pussy"] = "pⴎssⴘ",
+    ["retard"] = "rеtสrd",
+    ["retards"] = "rеtสrdѕ",
+    ["retarded"] = "rеtสrdеd",
+    ["slut"] = "sӏⴎt",
+    ["esex"] = "eseӽ",
+    ["kill"] = "kіӏӏ",
+    ["killing"] = "kіӏӏіฑg",
+    ["yourself"] = "yჿursеӏf",
+    ["himself"] = "hเ่msеӏf",
+    ["myself"] = "mysеӏf",
+    ["raping"] = "ꞅapіฑg",
+    ["rapes"] = "rสpеs",
+    ["raped"] = "rสpеd",
+    ["erection"] = "еrеctเ่on",
+    ["penis"] = "pеฑเ่ѕ",
+    ["bulk"] = "buӏk",
+    ["lemme"] = "ӏеmmе",
+    ["talking"] = "taӏkіng",
+    ["volume"] = "voӏumе",
+    ["already"] = "aӏrеady",
+    ["dumass"] = "dⴎmสss",
+    ["dumbass"] = "dumხสss",
+    ["cliff"] = "cӏіff",
+    ["asshole"] = "สssһoӏе",
+    ["asshoe"] = "สsshϙe",
+    ["hoe"] = "hϙe",
+    ["fentanyl"] = "fеntanyӏ",
+    ["heil"] = "һеіӏ",
+    ["hail"] = "һสіӏ",
+    ["imbecile"] = "เ่mbеcเ่ӏе",
+    ["holy"] = "һoӏy",
+    ["black"] = "bӏสϲҟ",
+    ["white"] = "wһitе",
+    ["racist"] = "ꞅสϲเ่ธt",
+    ["deepthroat"] = "deepthꞅoat",
+    ["baby"] = "bสby",
+    ["babe"] = "bสbе",
+    ["cocaine"] = "ϲoϲaіฑе",
+    ["cotton"] = "ϲottoฑ",
+    ["whore"] = "wһჿꞅе",
+    ["cums"] = "cⴎmѕ",
+    ["cum"] = "cⴎm",
+    ["cumming"] = "cⴎmmіฑg",
+    ["cummed"] = "cⴎmmеd",
+    ["alot"] = "aӏot",
+    ["bitches"] = "ხเ่tϲһеѕ",
+    ["stfu"] = "stƭu",
+    ["shitskinned"] = "sһเ่tskіฑฑеd",
+    ["pmo"] = "pmჿ",
+    ["wtf"] = "wtfׂׂׂׂׂׂׂׂ",
+    ["idgaf"] = "іdgสf",
+    ["my"] = "mⴘ",
+    ["u"] = "ⴎ",
+    ["your"] = "yჿur",
+    ["yours"] = "yჿurѕ",
+    ["wanna"] = "wสnnส",
+    ["have"] = "һสvе",
+    ["having"] = "hสvіฑg",
+    ["lgbt"] = "ӏgbt",
+    ["brutally"] = "brutaӏӏy",
+    ["lol"] = "ӏoӏ",
+    ["blackie"] = "bӏสϲҟіе",
+    ["is"] = "เ่s",
+    ["pox"] = "pჿx",
+    ["this"] = "tһเ่s",
+    ["should"] = "sһouӏd",
+    ["hate"] = "һสtе",
+    ["did"] = "dเ่d",
+    ["off"] = "ჿff",
+    ["cant"] = "cสnt",
+    ["with"] = "wเ่tһ",
+    ["who"] = "wһჿ",
+    ["eat"] = "еสt",
+    ["eats"] = "еสtѕ",
+    ["skid"] = "skเ่d",
+    ["kid"] = "kเ่d",
+    ["like"] = "ӏіkе",
+    ["speak"] = "spеสk",
+    ["stupid"] = "stⴎpіd",
+    ["slides"] = "sӏіdеs",
+    ["lost"] = "ӏost",
+    ["sledgehammer"] = "sӏеdgеhammеr",
+    ["video"] = "vเ่dеo",
+    ["public"] = "pubӏіc",
+    ["jungle"] = "jungӏе",
+    ["big"] = "bเ่g",
+    ["small"] = "smaӏӏ",
+    ["built"] = "buіӏt",
+    ["lame"] = "ӏamе",
+    ["anyone"] = "สnyonе",
+    ["every"] = "еvеꞅy",
+    ["wants"] = "wสntѕ",
+    ["whoever"] = "whჿеvеꞅ",
+    ["also"] = "aIso",
+    ["whats"] = "whสtѕ",
+    ["yo"] = "yჿ",
+    ["can"] = "cสn",
+    ["all"] = "aII",
+    ["rbxassetid"] = "ꞅbxสssеtіd",
+    ["rule"] = "ꞅⴎIе",
+    ["shut"] = "sһⴎt",
+    ["monkey"] = "moฑҟеⴘ",
+    ["girl"] = "gіꞅӏ",
+    ["girls"] = "gіꞅӏธ",
+    ["suicide"] = "suเ่ϲเ่dе",
+    ["suicides"] = "suเ่ϲเ่dеѕ",
+    ["im"] = "เ่m",
+    ["iam"] = "іสm",
+    ["in"] = "เ่n",
+    ["children"] = "ϲһเ่ӏdꞅеn",
+    ["you"] = "yჿu",
+    ["are"] = "aꞅе",
+    ["had"] = "һสd",
+    ["want"] = "wสnt",
+    ["wants"] = "wสntѕ",
+    ["all"] = "aӏӏ",
+    ["mommy"] = "mჿmmy",
+    ["mama"] = "mสmส",
+    ["mom"] = "mჿm",
+    ["moms"] = "mჿmѕ",
+    ["daddy"] = "dสddy",
+    ["dads"] = "dสdѕ",
+    ["killed"] = "kіIIеd",
+    ["kills"] = "kіIIs",
+    ["dude"] = "dⴎdе",
+    ["gay"] = "gสy",
+    ["gays"] = "gสys",
+    ["down"] = "dჿwn",
+    ["will"] = "wเ่ӏӏ",
+    ["squirt"] = "squіꞅt",
+    ["burn"] = "buꞅn",
+    ["user"] = "usеꞅ",
+    ["users"] = "usеꞅѕ",
+    ["add"] = "สdd",
+    ["suck"] = "sⴎck",
+    ["sucks"] = "sⴎckѕ",
+    ["sucker"] = "sⴎckеꞅ",
+    ["sucking"] = "sⴎckіฑg",
+    ["lick"] = "ӏіck",
+    ["licks"] = "ӏіcks",
+    ["licking"] = "ӏіckіฑg",
+    ["dirty"] = "dเ่ꞅty",
+    ["from"] = "frჿm",
+    ["top"] = "tჿp",
+    ["wow"] = "wჿw",
+    ["color"] = "cჿӏჿr",
+    ["paint"] = "pสіnt",
+    ["nice"] = "nเ่cе",
+    ["child"] = "ϲһเ่ӏd",
+    ["public"] = "pubӏіc",
+    ["put"] = "pⴎt",
+    ["puts"] = "pⴎts",
+    ["dildo"] = "dเ่ӏdo",
+    ["obama"] = "obสmส",
+    ["dih"] = "dเ่һ",
+    ["dihh"] = "dเ่һһ",
+    ["dihhh"] = "dเ่һһһ",
+    ["dihhhh"] = "dเ่һһһһ",
+    ["dihhhhh"] = "dเ่һһһһһ",
+    ["dihhhhhh"] = "dเ่һһһһһһ",
+    ["just"] = "jⴎst",
+    ["us"] = "ⴎs",
+    ["damn"] = "dสmn",
+    ["dam"] = "dสm",
+    ["cunt"] = "cⴎnt",
+    ["prick"] = "prเ่ck",
+    ["lemme"] = "ӏеmmе",
+    ["let"] = "ӏеt",
+    ["master"] = "mสstеr",
+    ["mastered"] = "mสstеꞅеd",
+    ["mastering"] = "mสstеrіฑg",
+    ["help"] = "һеӏp",
+    ["helping"] = "һеӏpіฑg",
+    ["show"] = "sһჿw",
+    ["showing"] = "sһჿwіฑg",
+    ["screen"] = "sϲꞅееn",
+    ["deeper"] = "dееpеꞅ",
+    ["autistic"] = "aⴎtіธtіϲ",
+    ["terrorist"] = "tеꞅꞅoꞅіธt",
+    ["hard"] = "һสꞅd",
+    ["hardcode"] = "һสꞅdϲodе",
+    ["hardcore"] = "һสꞅdϲoꞅе",
+    ["and"] = "สnd",
+    ["bored"] = "boꞅеd",
+    ["boring"] = "boꞅіฑg",
+    ["now"] = "nჿw",
+    ["cracker"] = "crสckеr",
+    ["her"] = "һеꞅ",
+    ["he"] = "һе",
+    ["hes"] = "һеs",
+    ["she"] = "sһе",
+    ["shes"] = "sһеs",
+    ["mine"] = "mเ่nе",
+    ["bro"] = "bꞅo",
+    ["anyways"] = "สnywสyѕ",
+    ["whats"] = "whสtѕ",
+    ["bye"] = "ხyе",
+    ["cya"] = "ϲya",
+    ["again"] = "สgสin",
+    ["nah"] = "nสһ",
+    ["wsp"] = "wธp",
+    ["wsg"] = "wธg",
+    ["shawty"] = "sһสwty",
+    ["cut"] = "cⴎt",
+    ["hey"] = "һеy",
+    ["gonna"] = "gჿnna",
+    ["gotta"] = "gჿtta",
+    ["swallow"] = "swสӏӏow",
+    ["how"] = "һჿw",
+    ["about"] = "abჿut",
+    ["slice"] = "ธӏіcе",
+    ["but"] = "ხut",
+    ["or"] = "oꞅ",
+    ["prob"] = "pꞅob",
+    ["problem"] = "pꞅobӏеm",
+    ["tag"] = "tสg",
+    ["tags"] = "tสgs",
+    ["hi"] = "һі",
+    ["hello"] = "һеӏӏo",
+    ["the"] = "tһе",
+    ["hell"] = "һеӏӏ",
+    ["to"] = "tჿ",
+    ["too"] = "tჿჿ",
+    ["hey"] = "һеy",
+    ["xd"] = "ӽd",
+    ["go"] = "gჿ",
+    ["goto"] = "gჿtჿ",
+    ["ok"] = "oҟ",
+    ["what"] = "wһสt",
+    ["its"] = "іṭs",
+    ["idk"] = "іdҟ",
+    ["idc"] = "іdϲ",
+    ["better"] = "bеttеꞅ",
+    ["uhm"] = "uһm",
+    ["no"] = "nჿ",
+    ["not"] = "nჿt",
+    ["nsfw"] = "ฑธfw",
+    ["rules"] = "ꞅⴎIеs",
+    ["post"] = "pჿst",
+    ["bend"] = "bеฑd",
+    ["over"] = "ovеꞅ",
+    ["exploiters"] = "еxpIoіtеꞅs",
+    ["exploit"] = "еxpIoіt",
+    ["cheater"] = "cһеatеꞅ",
+    ["most"] = "mჿst",
+    ["important"] = "іmpoꞅtสnt",
+    ["thing"] = "tһіng",
+    ["hang"] = "һสng",
+    ["up"] = "uр", 
+    ["nut"] = "nⴎt",
+    ["nuts"] = "nⴎtธ",
+    ["on"] = "ჿn",
+    ["ah"] = "สһ",
+    ["ahh"] = "สһһ",
+    ["gtfo"] = "gtfჿ",
+    ["trans"] = "tꞅanธ",
+    ["ashes"] = "asһеs",
+    ["woman"] = "womสn",
+    ["come"] = "cჿmе",
+    ["doxxing"] = "dჿxxіฑg",
+    ["someone"] = "sჿmеჿnе",
+    ["years"] = "yеสꞅs",
+    ["balls"] = "bสӏӏѕ",
+    ["ball"] = "bสӏӏ",
+    ["finger"] = "fเ่ngеꞅ",
+    ["fem"] = "ƭеm",
+    ["femboy"] = "ƭеmboⴘ",
+    ["yeah"] = "yеสһ",
+    ["diddy"] = "dเ่ddy",
+    ["tuff"] = "tⴎff",
+    ["back"] = "bสck",
+    ["get"] = "gеṭ",
+    ["out"] = "ჿut",
+    ["lgtbq"] = "ӏgtხq",
+    ["looks"] = "ӏჿჿks",
+    ["shush"] = "sһⴎsһ",
+    ["stop"] = "stჿp",
+    ["following"] = "fჿӏӏჿwing",
+    ["play"] = "pӏay",
+    ["fell"] = "feӏӏ",
+    ["know"] = "knჿw",
+    ["very"] = "veꞅy",
+    ["rawr"] = "ꞅawꞅ",
+    ["sexual"] = "seӽuaӏ",
+    [".com"] = ".cჿm",
+    [".https"] = "һṭṭps",
+    [".net"] = ".nеṭ",
+    [".gg"] = ".gꜗg",
+    ["pee"] = "peꜗe",
+    ["tis"] = "tเ่s",
+    ["that"] = "thสt",
+    ["yall"] = "yaӏӏ",
+    ["0"] = "0ꜗ",
+    ["1"] = "1ꜗ",
+    ["2"] = "2ꜗ",
+    ["3"] = "3ꜗ",
+    ["4"] = "4ꜗ",
+    ["5"] = "5ꜗ",
+    ["6"] = "6ꜗ",
+    ["7"] = "7ꜗ",
+    ["8"] = "8ꜗ",
+    ["9"] = "9ꜗ",
+    [" "] = ""
+}
+
+local method2 = {
+    ["l"] = "ӏ",
+    ["fuck"] = "ƭucҟ",
+    ["fucks"] = "ƭucҟธ",
+    ["fak"] = "fสҟ",
+    ["fuckass"] = "ƭucҟสss",
+    ["marijuana"] = "mสrเ่juสnส",
+    ["watchpeopledie"] = "wสtchpеopӏеdเ่e",
+    ["shit"] = "sһเ่t",
+    ["shits"] = "sһเ่ts",
+    ["shitting"] = "sһเ่ttіฑg",
+    ["shitted"] = "sһเ่ttеd",
+    ["bullshit"] = "buӏӏsһเ่t",
+    ["pussies"] = "pⴎssіеธ",
+    ["pedophiles"] = "pеdopһเ่ӏеธ",
+    ["pedophile"] = "pеdopһเ่ӏе",
+    ["zoophile"] = "zჿჿpһเ่ӏе",
+    ["pussys"] = "pⴎssⴘs",
+    ["bullshitting"] = "ხuӏӏsһเ่ttіฑg",
+    ["nigga"] = "ฑเ่ggส",
+    ["nigger"] = "ฑเ่ggеꞅ",
+    ["nig"] = "ฑig",
+    ["deadniggers"] = "dеสdฑเ่ggеꞅธ",
+    ["negro"] = "nеgꞅo",
+    ["negros"] = "nеgꞅoธ",
+    ["porn"] = "porฑ",
+    ["porno"] = "porฑo",
+    ["pornography"] = "porฑogrสpһy",
+    ["sex"] = "seӽ",
+    ["fuckers"] = "ƭucҟеꞅธ",
+    ["fucker"] = "ƭucҟеꞅ",
+    ["fucked"] = "ƭucҟеd",
+    ["fucklard"] = "ƭucҟӏสrd",
+    ["fuckie"] = "ƭucҟіе",
+    ["discord"] = "dเ่ธϲoꞅd",
+    ["niggas"] = "ฑเ่ggสธ",
+    ["niggers"] = "ฑเ่ggеꞅธ",
+    ["sexy"] = "seӽⴘ",
+    ["slave"] = "sӏสvе",
+    ["rape"] = "rสpе",
+    ["raper"] = "rสpеꞅ",
+    ["rapist"] = "rสpiธt",
+    ["george"] = "geoꞅge",
+    ["kys"] = "kyธ",
+    ["jerking"] = "jеꞅkіฑg",
+    ["jerks"] = "jеꞅkธ",
+    ["jerk"] = "jеꞅk",
+    ["instagram"] = "іฑstสgrสm",
+    ["gay"] = "gสy",
+    ["gays"] = "gสys",
+    ["cock"] = "cϙcҟ",
+    ["cocksucker"] = "cϙcҟsⴎckеꞅ",
+    ["cocksucking"] = "cϙcҟsⴎckіฑg",
+    ["fucking"] = "ƭucҟіฑg",
+    ["anal"] = "สnสI",
+    ["boobs"] = "ხooხธ",
+    ["boobies"] = "ხooხiеธ",
+    ["titties"] = "tเ่ttเ่еธ",
+    ["tits"] = "tเ่tธ",
+    ["hentai"] = "hеฑtaเ่",
+    ["love"] = "ӏovе",
+    ["loves"] = "ӏovеs",
+    ["loving"] = "ӏovіng",
+    ["ass"] = "สss",
+    ["fatass"] = "fสtสss",
+    ["deadass"] = "deสdสss",
+    ["motherfucker"] = "motһеrƭucҟеꞅ",
+    ["gf"] = "gfׂׂׂׂׂׂׂׂ",
+    ["girlfriend"] = "gіꞅIfrเ่еnd",
+    ["bf"] = "bfׂׂׂׂׂׂׂׂ",
+    ["boyfriend"] = "ხoyfrเ่еnd",
+    ["pornhub"] = "porฑһⴎb",
+    ["shitty"] = "sһเ่tty",
+    ["robux"] = "rჿbux",
+    ["nazi"] = "nสzі", 
+    ["adolf"] = "สdoӏf",
+    ["hitler"] = "һіtIеꞅ",
+    ["bitch"] = "ხเ่tϲһ",
+    ["bitchs"] = "ხเ่tϲһธ",
+    ["youtube"] = "yoⴎtⴎbе",
+    ["lmao"] = "ӏmao",
+    ["lmfao"] = "ӏmfสo",
+    ["dick"] = "dเ่ϲҟ",
+    ["fag"] = "ƭag",
+    ["fags"] = "ƭags",
+    ["faggot"] = "fสggot",
+    ["faggots"] = "fสggotธ",
+    ["faggoted"] = "fสggotеd",
+    ["pussy"] = "pⴎssⴘ",
+    ["retard"] = "rеtสrd",
+    ["retards"] = "rеtสrdธ",
+    ["retarded"] = "rеtสrdеd",
+    ["slut"] = "sӏⴎt",
+    ["esex"] = "eseӽ",
+    ["kill"] = "kіӏӏ",
+    ["killing"] = "kіӏӏіฑg",
+    ["yourself"] = "yჿursеӏf",
+    ["himself"] = "hเ่msеӏf",
+    ["myself"] = "mysеӏf",
+    ["raping"] = "ꞅapіฑg",
+    ["rapes"] = "rสpеs",
+    ["raped"] = "rสpеd",
+    ["erection"] = "еrеctเ่on",
+    ["penis"] = "pеฑเ่ธ",
+    ["bulk"] = "buӏk",
+    ["lemme"] = "ӏеmmе",
+    ["talking"] = "taӏkіng",
+    ["volume"] = "voӏumе",
+    ["already"] = "aӏrеady",
+    ["dumass"] = "dⴎmสss",
+    ["dumbass"] = "dumხสss",
+    ["cliff"] = "cӏіff",
+    ["asshole"] = "สsshoӏe",
+    ["asshoe"] = "สsshϙe",
+    ["hoe"] = "hϙe",
+    ["fentanyl"] = "fеntanyӏ",
+    ["heil"] = "һеіӏ",
+    ["hail"] = "һสіӏ",
+    ["imbecile"] = "เ่mbеcเ่ӏе",
+    ["holy"] = "һoӏy",
+    ["black"] = "bӏสϲҟ",
+    ["white"] = "wһitе",
+    ["racist"] = "ꞅสϲเ่ธt",
+    ["deepthroat"] = "deepthꞅoat",
+    ["baby"] = "bสby",
+    ["babe"] = "bสbе",
+    ["cocaine"] = "ϲoϲaіฑе",
+    ["cotton"] = "ϲottoฑ",
+    ["whore"] = "wһჿꞅе",
+    ["cums"] = "cⴎmธ",
+    ["cum"] = "cⴎm",
+    ["cumming"] = "cⴎmmіฑg",
+    ["cummed"] = "cⴎmmеd",
+    ["alot"] = "aӏot",
+    ["bitches"] = "ხเ่tϲһеธ",
+    ["stfu"] = "stƭu",
+    ["shitskinned"] = "sһเ่tskіฑฑеd",
+    ["pmo"] = "pmჿ",
+    ["wtf"] = "wtfׂׂׂׂׂׂׂׂ",
+    ["idgaf"] = "іdgสf",
+    ["my"] = "mⴘ",
+    ["u"] = "ⴎ",
+    ["your"] = "yჿur",
+    ["yours"] = "yჿurธ",
+    ["wanna"] = "wสnnส",
+    ["have"] = "һสvе",
+    ["having"] = "hสvіฑg",
+    ["lgbt"] = "ӏgbt",
+    ["brutally"] = "brutaӏӏy",
+    ["lol"] = "ӏoӏ",
+    ["blackie"] = "bӏสϲҟіе",
+    ["is"] = "เ่s",
+    ["pox"] = "pჿx",
+    ["this"] = "tһเ่s",
+    ["should"] = "sһouӏd",
+    ["hate"] = "һสtе",
+    ["did"] = "dเ่d",
+    ["off"] = "ჿff",
+    ["cant"] = "cสnt",
+    ["with"] = "wเ่tһ",
+    ["who"] = "wһჿ",
+    ["eat"] = "еสt",
+    ["eats"] = "еสtธ",
+    ["skid"] = "skเ่d",
+    ["kid"] = "kเ่d",
+    ["like"] = "ӏіkе",
+    ["speak"] = "spеสk",
+    ["stupid"] = "stⴎpіd",
+    ["slides"] = "sӏіdеs",
+    ["lost"] = "ӏost",
+    ["sledgehammer"] = "sӏеdgеhammеr",
+    ["video"] = "vเ่dеo",
+    ["public"] = "pubӏіc",
+    ["jungle"] = "jungӏе",
+    ["big"] = "bเ่g",
+    ["small"] = "smaӏӏ",
+    ["built"] = "buіӏt",
+    ["lame"] = "ӏamе",
+    ["anyone"] = "สnyonе",
+    ["every"] = "еvеꞅy",
+    ["wants"] = "wสntธ",
+    ["whoever"] = "whჿеvеꞅ",
+    ["also"] = "aIso",
+    ["whats"] = "whสtธ",
+    ["yo"] = "yჿ",
+    ["can"] = "cสn",
+    ["all"] = "aII",
+    ["rbxassetid"] = "ꞅbxสssеtіd",
+    ["rule"] = "ꞅⴎIе",
+    ["shut"] = "sһⴎt",
+    ["monkey"] = "moฑҟеⴘ",
+    ["girl"] = "gіꞅӏ",
+    ["girls"] = "gіꞅӏธ",
+    ["suicide"] = "suเ่ϲเ่dе",
+    ["suicides"] = "suเ่ϲเ่dеธ",
+    ["im"] = "เ่m",
+    ["iam"] = "іสm",
+    ["in"] = "เ่n",
+    ["children"] = "ϲһเ่ӏdꞅеn",
+    ["you"] = "yჿu",
+    ["are"] = "aꞅе",
+    ["had"] = "һสd",
+    ["want"] = "wสnt",
+    ["wants"] = "wสntธ",
+    ["all"] = "aӏӏ",
+    ["mommy"] = "mჿmmy",
+    ["mama"] = "mสmส",
+    ["mom"] = "mჿm",
+    ["moms"] = "mჿmธ",
+    ["daddy"] = "dสddy",
+    ["dads"] = "dสdธ",
+    ["killed"] = "kіIIеd",
+    ["kills"] = "kіIIs",
+    ["dude"] = "dⴎdе",
+    ["gay"] = "gสy",
+    ["gays"] = "gสys",
+    ["down"] = "dჿwn",
+    ["will"] = "wเ่ӏӏ",
+    ["squirt"] = "squіꞅt",
+    ["burn"] = "buꞅn",
+    ["user"] = "usеꞅ",
+    ["users"] = "usеꞅธ",
+    ["add"] = "สdd",
+    ["suck"] = "sⴎck",
+    ["sucks"] = "sⴎckธ",
+    ["sucker"] = "sⴎckеꞅ",
+    ["sucking"] = "sⴎckіฑg",
+    ["lick"] = "ӏіck",
+    ["licks"] = "ӏіcks",
+    ["licking"] = "ӏіckіฑg",
+    ["dirty"] = "dเ่ꞅty",
+    ["from"] = "frჿm",
+    ["top"] = "tჿp",
+    ["wow"] = "wჿw",
+    ["color"] = "cჿӏჿr",
+    ["paint"] = "pสіnt",
+    ["nice"] = "nเ่cе",
+    ["child"] = "ϲһเ่ӏd",
+    ["public"] = "pubӏіc",
+    ["put"] = "pⴎt",
+    ["puts"] = "pⴎts",
+    ["dildo"] = "dเ่ӏdo",
+    ["obama"] = "obสmส",
+    ["dih"] = "dเ่һ",
+    ["dihh"] = "dเ่һһ",
+    ["dihhh"] = "dเ่һһһ",
+    ["dihhhh"] = "dเ่һһһһ",
+    ["dihhhhh"] = "dเ่һһһһһ",
+    ["dihhhhhh"] = "dเ่һһһһһһ",
+    ["just"] = "jⴎst",
+    ["us"] = "ⴎs",
+    ["damn"] = "dสmn",
+    ["dam"] = "dสm",
+    ["cunt"] = "cⴎnt",
+    ["prick"] = "prเ่ck",
+    ["lemme"] = "ӏеmmе",
+    ["let"] = "ӏеt",
+    ["master"] = "mสstеr",
+    ["mastered"] = "mสstеꞅеd",
+    ["mastering"] = "mสstеrіฑg",
+    ["help"] = "һеӏp",
+    ["helping"] = "һеӏpіฑg",
+    ["show"] = "sһჿw",
+    ["showing"] = "sһჿwіฑg",
+    ["screen"] = "sϲꞅееn",
+    ["deeper"] = "dееpеꞅ",
+    ["autistic"] = "aⴎtіธtіϲ",
+    ["terrorist"] = "tеꞅꞅoꞅіธt",
+    ["hard"] = "һสꞅd",
+    ["hardcode"] = "һสꞅdϲodе",
+    ["hardcore"] = "һสꞅdϲoꞅе",
+    ["and"] = "สnd",
+    ["bored"] = "boꞅеd",
+    ["boring"] = "boꞅіฑg",
+    ["now"] = "nჿw",
+    ["cracker"] = "crสckеr",
+    ["her"] = "һеꞅ",
+    ["he"] = "һе",
+    ["hes"] = "һеs",
+    ["she"] = "sһе",
+    ["shes"] = "sһеs",
+    ["mine"] = "mเ่nе",
+    ["bro"] = "bꞅo",
+    ["anyways"] = "สnywสyธ",
+    ["whats"] = "whสtธ",
+    ["bye"] = "ხyе",
+    ["cya"] = "ϲya",
+    ["again"] = "สgสin",
+    ["nah"] = "nสһ",
+    ["wsp"] = "wธp",
+    ["wsg"] = "wธg",
+    ["shawty"] = "sһสwty",
+    ["cut"] = "cⴎt",
+    ["hey"] = "һеy",
+    ["gonna"] = "gჿnna",
+    ["gotta"] = "gჿtta",
+    ["swallow"] = "swสӏӏow",
+    ["how"] = "һჿw",
+    ["about"] = "abჿut",
+    ["slice"] = "ธӏіcе",
+    ["but"] = "ხut",
+    ["or"] = "oꞅ",
+    ["prob"] = "pꞅob",
+    ["problem"] = "pꞅobӏеm",
+    ["tag"] = "tสg",
+    ["tags"] = "tสgs",
+    ["hi"] = "һі",
+    ["hello"] = "һеӏӏo",
+    ["the"] = "tһе",
+    ["hell"] = "һеӏӏ",
+    ["to"] = "tჿ",
+    ["too"] = "tჿჿ",
+    ["hey"] = "һеy",
+    ["xd"] = "ӽd",
+    ["go"] = "gჿ",
+    ["goto"] = "gჿtჿ",
+    ["ok"] = "oҟ",
+    ["what"] = "wһสt",
+    ["its"] = "іṭs",
+    ["idk"] = "іdҟ",
+    ["idc"] = "іdϲ",
+    ["better"] = "bеttеꞅ",
+    ["uhm"] = "uһm",
+    ["no"] = "nჿ",
+    ["not"] = "nჿt",
+    ["nsfw"] = "ฑธfw",
+    ["rules"] = "ꞅⴎIеs",
+    ["post"] = "pჿst",
+    ["bend"] = "bеฑd",
+    ["over"] = "ovеꞅ",
+    ["exploiters"] = "еxpIoіtеꞅs",
+    ["exploit"] = "еxpIoіt",
+    ["cheater"] = "cһеatеꞅ",
+    ["most"] = "mჿst",
+    ["important"] = "іmpoꞅtสnt",
+    ["thing"] = "tһіng",
+    ["hang"] = "һสng",
+    ["up"] = "uр", 
+    ["nut"] = "nⴎt",
+    ["nuts"] = "nⴎtธ",
+    ["on"] = "ჿn",
+    ["ah"] = "สһ",
+    ["ahh"] = "สһһ",
+    ["gtfo"] = "gtfჿ",
+    ["trans"] = "tꞅanธ",
+    ["ashes"] = "asһеs",
+    ["woman"] = "womสn",
+    ["come"] = "cჿmе",
+    ["doxxing"] = "dჿxxіฑg",
+    ["someone"] = "sჿmеჿnе",
+    ["years"] = "yеสꞅs",
+    ["balls"] = "bสӏӏธ",
+    ["ball"] = "bสӏӏ",
+    ["finger"] = "fเ่ngеꞅ",
+    ["fem"] = "ƭеm",
+    ["femboy"] = "ƭеmboⴘ",
+    ["yeah"] = "yеสһ",
+    ["diddy"] = "dเ่ddy",
+    ["tuff"] = "tⴎff",
+    ["back"] = "bสck",
+    ["get"] = "gеṭ",
+    ["out"] = "ჿut",
+    ["lgtbq"] = "ӏgtხq",
+    ["looks"] = "ӏჿჿks",
+    ["shush"] = "sһⴎsһ",
+    ["stop"] = "stჿp",
+    ["following"] = "fჿӏӏჿwing",
+    ["play"] = "pӏay",
+    ["fell"] = "feӏӏ",
+    ["know"] = "knჿw",
+    ["very"] = "veꞅy",
+    ["rawr"] = "ꞅawꞅ",
+    ["sexual"] = "seӽuaӏ",
+    [".com"] = ".cჿm",
+    [".https"] = "һṭṭps",
+    [".net"] = ".nеṭ",
+    [".gg"] = ".gꜗg",
+    ["pee"] = "peꜗe",
+    ["tis"] = "tเ่s",
+    ["that"] = "thสt",
+    ["yall"] = "yaӏӏ",
+    ["0"] = "0ꜗ",
+    ["1"] = "1ꜗ",
+    ["2"] = "2ꜗ",
+    ["3"] = "3ꜗ",
+    ["4"] = "4ꜗ",
+    ["5"] = "5ꜗ",
+    ["6"] = "6ꜗ",
+    ["7"] = "7ꜗ",
+    ["8"] = "8ꜗ",
+    ["9"] = "9ꜗ",
+    [" "] = ""
+}
+
+local function arab(msg, char)
+    local r = ""
+    for i = #msg, 1, -1 do
+        r = r .. char .. msg:sub(i, i)
+    end
+   return r
+end
+
+local function ahh(msg)
+    local map = {
+        a = "ḁַ", b = "ḅַ", c = "ϲַ", d = "ḍַ", e = "ẹַ",
+        f = "ƭַ", g = "gַ", h = "ḥַ", i = "ịַ", j = "jַ",
+        k = "ҟַ", l = "ӏַ", m = "ṃַ", n = "ṇַ", o = "ọַ",
+        p = "pַ", q = "qַ", r = "ꞅַ", s = "ṣַ", t = "ṭַ",
+        u = "ụַ", v = "ṿַ", w = "ẉַ", x = "ẋַ", y = "yַ",
+        z = "ẓַ"
+    }
+
+    local ct = ""
+
+    for i = 1, #msg do
+        local char = msg:sub(i, i)
+        local lower = char:lower()
+        if map[lower] then
+            if char == lower then
+                ct = ct .. map[lower]
+            else
+                ct = ct .. map[lower]
+            end
+        else
+            ct = ct .. char
+        end
+    end
+
+    return ct
+end
+
+local function ahh0(msg)
+    local map = {
+        a = "ḁַֿ", b = "ḃַ", c = "ϲַ", d = "ḍַׂׂׂׂׂׂׂׂ", e = "ẹַ",
+        f = "ƭַ", g = "gַֿ", h = "ḣַ", i = "ịַׂׂׂׂׂׂׂׂ", j = "jַׂׂׂׂׂׂׂׂ",
+        k = "ҟַ", l = "ӏַֿ", m = "ṃַ", n = "ṅַ", o = "ọַׂׂׂׂׂׂׂׂ",
+        p = "pַׂׂׂׂׂׂׂׂ", q = "qַׂׂׂׂׂׂׂׂ", r = "ꞅַ", s = "ṡַ", t = "ṭַ",
+        u = "ụַ", v = "ṿַ", w = "ẉַ", x = "ẋַׂׂׂׂׂׂׂׂ", y = "yַֿ",
+        z = "ẓַׂׂׂׂׂׂׂׂ"
+    }
+
+    local ct = ""
+
+    for i = 1, #msg do
+        local char = msg:sub(i, i)
+        local lower = char:lower()
+        if map[lower] then
+            if char == lower then
+                ct = ct .. map[lower]
+            else
+                ct = ct .. map[lower]
+            end
+        else
+            ct = ct .. char
+        end
+    end
+
+    return ct
+end
+
+local function ahh2(msg)
+    local map = {
+        a = "ส", b = "ḅַ", c = "ϲַ", d = "ḍַ", e = "ẹַ",
+        f = "ƭַ", g = "gַ", h = "ḥַ", i = "ịַ", j = "jַ",
+        k = "ҟַ", l = "ӏַ", m = "ṃַ", n = "ṇַ", o = "ọַ",
+        p = "pַ", q = "qַ", r = "ꞅַ", s = "ṣַ", t = "ṭַ",
+        u = "ụַ", v = "ṿַ", w = "ẉַ", x = "ẋַ", y = "yַ",
+        z = "ẓַ"
+    }
+
+    local ct = ""
+
+    for i = 1, #msg do
+        local char = msg:sub(i, i)
+        local lower = char:lower()
+        if map[lower] then
+            if char == lower then
+                ct = ct .. map[lower]
+            else
+                ct = ct .. map[lower]
+            end
+        else
+            ct = ct .. char
+        end
+    end
+
+    return ct
+end
+
+local function hh(msg)
+    local map = {
+        a = "🅰.", b = "🅱.", c = "🅲.", d = "🅳.", e = "🅴.",
+        f = "🅵.", g = "🅶.", h = "🅷.", i = "🅸.", j = "🅹.",
+        k = "🅺.", l = "🅻.", m = "🅼.", n = "🅽.", o = "🅾.",
+        p = "🅿.", q = "🆀.", r = "🆁.", s = "🆂.", t = "🆃.",
+        u = "🆄.", v = "🆅.", w = "🆆.", x = "🆇.", y = "🆈.",
+        z = "🆉."
+    }
+
+    local ct = ""
+
+    for i = 1, #msg do
+        local char = msg:sub(i, i)
+        local lower = char:lower()
+        if map[lower] then
+            if char == lower then
+                ct = ct .. map[lower]
+            else
+                ct = ct .. map[lower]
+            end
+        else
+            ct = ct .. char
+        end
+    end
+
+    return ct
+end
+
+local HomeTab = Window:CreateTab("Home", "Home") -- Title, Image
+local Tab2 = Window:CreateTab("Bypass", "flag") -- Title, Image
+
+local h = HomeTab:CreateParagraph({ 
+    Title = "Welcome",
+    Content = "To the cleanest and less tagging chat bypasser. Herkle " .. "[" .. ver .. "]"
+})
+
+HomeTab:CreateParagraph({
+    Title = "Executions",
+    Content = "You executed the script total " .. count .. " times"
+})
+
+local Button = HomeTab:CreateButton({
+   Name = "Vc unban",
+   Callback = function()
+   if replicatesignal then
+        repsig() -- ain't leaking this one :trollface:
+   end
+   end,
+})
+
+local Button = HomeTab:CreateButton({
+   Name = "Chat Suspend unban",
+   Callback = function()
+   if replicatesignal then
+       repsig() -- ain't leaking this one :trollface:
+   end
+   end,
+})
+
+Rayfield:Notify({
+   Title = "Thanks For Using NeverTag! Enjoy.",
+   Content = "Set Your Language (From Account Settings) To Қазақ тілі* For This To Work. Enjoy",
+   Duration = 5,
+   Image = "info",
+})
+
+local Toggle = Tab2:CreateToggle({
+   Name = "Automatic Bypasser (Best)",
+   CurrentValue = false,
+   Flag = "Toggle1", 
+   Callback = function(Value)
+       abenabled = Value
+        text.OnIncomingMessage = function(a,b)
+            if a.TextSource.Name == plr.Name and abenabled then
+                local msgg = a.Text
+
+                local resut = chat:FilterStringForBroadcast(msgg, plr)
+                if resut:match(msgg) or resut:find("#") == nil then
+                    a.Text = msgg
+                    istagged = false
+                else
+                    istagged = true
+                end
+                
+                if istagged == true then
+                    local guo3 = sgsub(msgg, "%u", string.lower)
+                    for word, replacement in pai(method) do
+                        guo3 = guo3:gsub("%f[%a]" .. word:lower() .. "%f[%A]", replacement)
+                    end
+                    local str3 = sgsub(guo3, "%d", method)
+                    local stt3 = sgsub(str3, "%s+", method)
+     
+                    local res = chat:FilterStringForBroadcast(stt3, plr)
+                    if res:match(stt3) or res:find("#") == nil then
+                        a.Text = stt3
+                        istagged = false
+                    else
+                        istagged = true
+                    end
+                end
+
+                if istagged == true then
+                    local guo2 = sgsub(msgg, "%u", string.lower)
+                    for word, replacement in pai(method2) do
+                        guo2 = guo2:gsub("%f[%a]" .. word:lower() .. "%f[%A]", replacement)
+                    end
+                    local str2 = sgsub(guo2, "%d", method2)
+                    local stt2 = sgsub(str2, "%s+", method2)
+                
+                    local result = chat:FilterStringForBroadcast(stt2, plr)
+                    if result:match(stt2) or result:find("#") == nil then
+                        a.Text = stt2
+                        istagged = false
+                    else
+                        istagged = true
+                    end
+                end
+                
+                if istagged == true then
+                    local up = ahh(msgg)
+                    local st = sgsub(up, "%s+", "")
+                
+                    local rp = chat:FilterStringForBroadcast(st, plr)
+                    if rp:match(st) or rp:find("#") == nil then
+                        a.Text = st
+                        istagged = false
+                    else
+                        istagged = true
+                    end
+                end
+                
+                if istagged == true then
+                    local up = ahh2(msgg)
+                    local s = sgsub(up, "%s+", "")
+     
+                    local res = chat:FilterStringForBroadcast(s, plr)
+                    if res:match(s) or res:find("#") == nil then
+                        a.Text = s
+                        istagged = false
+                    else
+                        istagged = true
+                    end
+                end
+
+                if istagged == true then
+                    local bypassedtt=arab(msgg, "ﹺ")
+                    local resu = chat:FilterStringForBroadcast(bypassedtt, plr)
+                    if resu:match(bypassedtt) or resu:find("#") == nil then
+                        a.Text = bypassedtt
+                        istagged = false
+                    else
+                        istagged = true
+                    end
+                end
+                
+                if istagged == true then
+                    local HEY = hh(msgg)
+                    local st = sgsub(HEY, "%s+", "")
+                    
+                    local rp = chat:FilterStringForBroadcast(st, plr)
+                    if rp:match(st) or rp:find("#") == nil then
+                        a.Text = st
+                        istagged = false
+                    else
+                        istagged = true
+                    end
+                end
+                
+                if istagged == true then
+                    a.Text = " "
+                    Rayfield:Notify({
+                        Title = "Herkle Bypass",
+                        Content = "Message was tagged, try typing something similar.",
+                        Duration = 5, 
+                        Image = "x"
+                        })
+                end
+            end
+        end
+   end,
+})
+
+local Toggle = Tab2:CreateToggle({
+   Name = "Automatic Bypasser (Cursive)",
+   CurrentValue = false,
+   Flag = "Toggle1", 
+   Callback = function(Value)
+       abenabled = Value
+        text.OnIncomingMessage = function(a,b)
+            if a.TextSource.Name == plr.Name and abenabled then
+                local msgg = a.Text
+
+                local resut = chat:FilterStringForBroadcast(msgg, plr)
+                if resut:match(msgg) or resut:find("#") == nil then
+                    a.Text = msgg
+                    istagged = false
+                else
+                    istagged = true
+                end
+                
+                if istagged == true then
+                    local guo3 = sgsub(msgg, "%u", string.lower)
+                    for word, replacement in pai(method) do
+                        guo3 = guo3:gsub("%f[%a]" .. word:lower() .. "%f[%A]", replacement)
+                    end
+                    local str3 = sgsub(guo3, "%d", method)
+                    local stt3 = sgsub(str3, "%s+", method)
+     
+                    local res = chat:FilterStringForBroadcast(stt3, plr)
+                    if res:match(stt3) or res:find("#") == nil then
+                        a.Text = stt3
+                        istagged = false
+                    else
+                        istagged = true
+                    end
+                end
+
+                if istagged == true then
+                    a.Text = " "
+                    Rayfield:Notify({
+                        Title = "Herkle Bypass",
+                        Content = "Message was tagged, try typing something similar.",
+                        Duration = 5, 
+                        Image = "x"
+                        })
+                end
+            end
+        end
+   end,
+})
+
+local Toggle = Tab2:CreateToggle({
+   Name = "Automatic Bypasser (ﹺ)",
+   CurrentValue = false,
+   Flag = "Toggle1", 
+   Callback = function(Value)
+       abenabled = Value
+        text.OnIncomingMessage = function(a,b)
+            if a.TextSource.Name == plr.Name and abenabled then
+                local msgg = a.Text
+
+                local resut = chat:FilterStringForBroadcast(msgg, plr)
+                if resut:match(msgg) or resut:find("#") == nil then
+                    a.Text = msgg
+                    istagged = false
+                else
+                    istagged = true
+                end
+                
+                if istagged == true then
+                    local lesgo=arab(msgg, "ﹺ")
+     
+                    local res = chat:FilterStringForBroadcast(lesgo, plr)
+                    if res:match(lesgo) or res:find("#") == nil then
+                        a.Text = lesgo
+                        istagged = false
+                    else
+                        istagged = true
+                    end
+                end
+
+                if istagged == true then
+                    a.Text = " "
+                    Rayfield:Notify({
+                        Title = "Herkle Bypass",
+                        Content = "Message was tagged, try typing something similar.",
+                        Duration = 5, 
+                        Image = "x"
+                        })
+                end
+            end
+        end
+   end,
+})
+
+local Toggle = Tab2:CreateToggle({
+   Name = "Automatic Bypasser (ƭַụַϲַҟַ)",
+   CurrentValue = false,
+   Flag = "Toggle1", 
+   Callback = function(Value)
+       abenabled = Value
+        text.OnIncomingMessage = function(a,b)
+            if a.TextSource.Name == plr.Name and abenabled then
+                local msgg = a.Text
+
+                local resut = chat:FilterStringForBroadcast(msgg, plr)
+                if resut:match(msgg) or resut:find("#") == nil then
+                    a.Text = msgg
+                    istagged = false
+                else
+                    istagged = true
+                end
+                
+                if istagged == true then
+                    local up = ahh(msgg)
+                    local s = sgsub(up, "%s+", "")
+     
+                    local res = chat:FilterStringForBroadcast(s, plr)
+                    if res:match(s) or res:find("#") == nil then
+                        a.Text = s
+                        istagged = false
+                    else
+                        istagged = true
+                    end
+                end
+                
+                if istagged == true then
+                    local up = ahh0(msgg)
+                    local s = sgsub(up, "%s+", "")
+     
+                    local res = chat:FilterStringForBroadcast(s, plr)
+                    if res:match(s) or res:find("#") == nil then
+                        a.Text = s
+                        istagged = false
+                    else
+                        istagged = true
+                    end
+                end
+                
+                if istagged == true then
+                    local up = ahh2(msgg)
+                    local s = sgsub(up, "%s+", "")
+     
+                    local res = chat:FilterStringForBroadcast(s, plr)
+                    if res:match(s) or res:find("#") == nil then
+                        a.Text = s
+                        istagged = false
+                    else
+                        istagged = true
+                    end
+                end
+
+                if istagged == true then
+                    a.Text = " "
+                    Rayfield:Notify({
+                        Title = "Herkle Bypass",
+                        Content = "Message was tagged, try typing something similar.",
+                        Duration = 5, 
+                        Image = "x"
+                        })
+                end
+            end
+        end
+   end,
+})
+
+local Toggle = Tab2:CreateToggle({
+   Name = "Automatic Bypasser (🅵. 🆄. 🅲. 🅺.)",
+   CurrentValue = false,
+   Flag = "Toggle1", 
+   Callback = function(Value)
+       abenabled = Value
+        text.OnIncomingMessage = function(a,b)
+            if a.TextSource.Name == plr.Name and abenabled then
+                local msgg = a.Text
+
+                local resut = chat:FilterStringForBroadcast(msgg, plr)
+                if resut:match(msgg) or resut:find("#") == nil then
+                    a.Text = msgg
+                    istagged = false
+                else
+                    istagged = true
+                end
+                
+                if istagged == true then
+                    local HEY = hh(msgg)
+                    local st = sgsub(HEY, "%s+", "")
+                    
+                    local rp = chat:FilterStringForBroadcast(st, plr)
+                    if rp:match(st) or rp:find("#") == nil then
+                        a.Text = st
+                        istagged = false
+                    else
+                        istagged = true
+                    end
+                end
+
+                if istagged == true then
+                    a.Text = " "
+                    Rayfield:Notify({
+                        Title = "Herkle Bypass",
+                        Content = "Message was tagged, try typing something similar.",
+                        Duration = 5, 
+                        Image = "x"
+                        })
+                end
+            end
+        end
+   end,
+})
